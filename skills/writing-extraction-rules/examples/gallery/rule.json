@@ -1,0 +1,39 @@
+{
+  "specVersion": 1,
+  "name": "Example Gallery",
+  "baseUrl": "https://gallery.example.com",
+  "contentType": "gallery",
+  "runtimeProfile": "storeSafe",
+  "defaults": { "rateLimit": 1200 },
+  "stages": {
+    "toc": {
+      "request": { "url": "{{input.tocUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "list": "ul.album-index li.album",
+        "fields": {
+          "title": "a | text | trim",
+          "chapterUrl": {
+            "select": "a",
+            "input": ["attr(href)", "absUrl"],
+            "output": "takeFirst"
+          }
+        }
+      }
+    },
+
+    "content": {
+      "request": { "url": "{{input.chapterUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "fields": {
+          "images": {
+            "select": ".viewer img.plate",
+            "input": ["attr(data-full,src)", "absUrl"],
+            "output": "all"
+          }
+        }
+      }
+    }
+  }
+}

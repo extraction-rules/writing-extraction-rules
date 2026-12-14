@@ -1,0 +1,96 @@
+{
+  "specVersion": 1,
+  "name": "Example Docs",
+  "baseUrl": "https://docs.example.com",
+  "contentType": "document",
+  "runtimeProfile": "storeSafe",
+  "capabilities": { "search": true },
+  "defaults": {
+    "encoding": "auto",
+    "rateLimit": 800
+  },
+  "stages": {
+    "search": {
+      "request": {
+        "url": "{{source.baseUrl}}/search",
+        "params": { "q": "{{input.keyword}}" }
+      },
+      "response": { "type": "html" },
+      "paging": {
+        "mode": "nextSelector",
+        "nextSelector": ".pager a.next | attr(href) | absUrl",
+        "maxPages": 5
+      },
+      "extract": {
+        "list": ".result-list li.result",
+        "fields": {
+          "title": ".result-title | text | trim",
+          "itemUrl": {
+            "select": ".result-title",
+            "input": ["attr(href)", "absUrl"],
+            "output": "takeFirst"
+          },
+          "author": ".result-meta .author | text | trim",
+          "coverUrl": {
+            "select": "img.thumb",
+            "input": ["attr(data-src,src)", "absUrl"],
+            "output": "takeFirst"
+          }
+        }
+      }
+    },
+
+    "detail": {
+      "request": { "url": "{{input.itemUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "fields": {
+          "title": ".guide-title | text | trim",
+          "author": ".byline .author | text | trim",
+          "intro": ".summary | text | trim",
+          "coverUrl": {
+            "select": "img.cover",
+            "input": ["attr(src)", "absUrl"],
+            "output": "takeFirst"
+          },
+          "tocUrl": {
+            "select": "a.toc-link",
+            "input": ["attr(href)", "absUrl"],
+            "output": "takeFirst"
+          },
+          "updateTime": ".updated | attr(data-updated)"
+        }
+      }
+    },
+
+    "toc": {
+      "request": { "url": "{{input.tocUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "list": "nav.toc li.toc-item",
+        "fields": {
+          "title": "a | text | trim",
+          "chapterUrl": {
+            "select": "a",
+            "input": ["attr(href)", "absUrl"],
+            "output": "takeFirst"
+          }
+        }
+      }
+    },
+
+    "content": {
+      "request": { "url": "{{input.chapterUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "fields": {
+          "text": {
+            "select": ".page-body",
+            "input": ["html", "removeNodes('.page-tools')", "htmlToText", "formatContent"],
+            "output": "takeFirst"
+          }
+        }
+      }
+    }
+  }
+}

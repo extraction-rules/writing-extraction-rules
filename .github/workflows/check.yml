@@ -1,0 +1,25 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Examples are accepted
+        working-directory: skills/writing-extraction-rules
+        run: python3 scripts/check_rule.py examples/*/rule.json examples/verify-contract-demo.json
+      - name: Broken examples are rejected
+        working-directory: skills/writing-extraction-rules
+        run: |
+          for rule in examples/should-fail/*.json; do
+            if python3 scripts/check_rule.py "$rule"; then
+              echo "$rule was accepted" && exit 1
+            fi
+          done

@@ -1,0 +1,92 @@
+{
+  "specVersion": 1,
+  "name": "示例站",
+  "baseUrl": "https://www.example.com",
+  "contentType": "document",
+  "runtimeProfile": "storeSafe",
+  "capabilities": { "search": true },
+  "defaults": {
+    "encoding": "gbk",
+    "requestEncoding": "gbk",
+    "rateLimit": 1000
+  },
+  "stages": {
+    "search": {
+      "request": {
+        "url": "{{source.baseUrl}}/search",
+        "method": "POST",
+        "bodyType": "form",
+        "body": { "q": "{{input.keyword}}" }
+      },
+      "response": { "type": "html" },
+      "extract": {
+        "list": ".result-card",
+        "fields": {
+          "title": "h2 | text | trim",
+          "itemUrl": { "select": "a", "input": ["attr(href)", "absUrl"] },
+          "coverUrl": { "select": "img", "input": ["attr(src)", "absUrl"] },
+          "author": {
+            "select": "p",
+            "input": ["hasText(作者)", "text", "trim", "replace('^作者[：:]\\s*', '')"]
+          }
+        }
+      }
+    },
+
+    "detail": {
+      "request": { "url": "{{input.itemUrl}}" },
+      "response": { "type": "html" },
+      "extract": {
+        "fields": {
+          "title": "meta[property='og:title'] | attr(content)",
+          "author": "meta[name='author'] | attr(content)",
+          "coverUrl": "meta[property='og:image'] | attr(content) | absUrl",
+          "intro": "meta[property='og:description'] | attr(content)",
+          "tocUrl": { "select": "a.contents-link", "input": ["attr(href)", "absUrl"] }
+        }
+      }
+    },
+
+    "toc": {
+      "request": { "url": "{{input.tocUrl}}" },
+      "response": { "type": "html" },
+      "paging": {
+        "mode": "nextSelector",
+        "nextSelector": ".pager a | hasText(下一页) | attr(href) | absUrl",
+        "maxPages": 50
+      },
+      "limits": { "maxOutputItems": 5000 },
+      "extract": {
+        "list": "ol.entries li a",
+        "fields": {
+          "title": { "input": ["text", "trim"] },
+          "chapterUrl": "attr(href) | absUrl"
+        }
+      }
+    },
+
+    "content": {
+      "request": { "url": "{{input.chapterUrl}}" },
+      "response": { "type": "html" },
+      "paging": {
+        "mode": "nextSelector",
+        "nextSelector": ".pager a | hasText(下一页) | attr(href) | absUrl",
+        "maxPages": 20
+      },
+      "extract": {
+        "fields": {
+          "text": {
+            "select": ".entry-body",
+            "input": [
+              "html",
+              "removeNodes('script, .entry-meta')",
+              "htmlToText",
+              "replace('（未完[^）]*）', '')",
+              "formatContent"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

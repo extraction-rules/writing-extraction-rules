@@ -1,0 +1,16 @@
+name: Rights concern
+description: Something in this repository infringes your rights or those of a site you represent
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which file or page
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What it infringes, and how you are connected to it
+      description: You may name the site here
+    validations:
+      required: true

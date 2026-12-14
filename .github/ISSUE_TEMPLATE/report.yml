@@ -1,0 +1,32 @@
+name: Report a problem
+description: The specification, the skill, the checker or an example is wrong
+body:
+  - type: checkboxes
+    attributes:
+      label: Before you start
+      options:
+        - label: This report contains no real site address, no copied page and no rule for a real site
+          required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: What is wrong
+      options:
+        - The specification and an engine disagree
+        - An agent followed the skill and got it wrong
+        - The format cannot express something
+        - The checker or an example
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: The smallest page and rule that show it
+      description: Write them yourself and use example.com
+      render: text

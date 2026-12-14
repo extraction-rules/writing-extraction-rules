@@ -1,0 +1,17 @@
+{
+  "name": "content-extraction-rules",
+  "owner": { "name": "extraction-rules" },
+  "metadata": {
+    "description": "Write and check JSON rules that extract content from web pages",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "content-extraction-rules",
+      "description": "Write, fix and check JSON content extraction rules for sites you own or that allow automated access",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/writing-extraction-rules"]
+    }
+  ]
+}

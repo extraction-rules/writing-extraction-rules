@@ -1,0 +1,139 @@
+{
+  "specVersion": 1,
+  "name": "Verify contract demo (fictional site)",
+  "baseUrl": "https://example.com",
+  "contentType": "document",
+  "runtimeProfile": "storeSafe",
+  "comment": "Shows every key of a verify block. The site does not exist, so this rule compiles but cannot run.",
+  "capabilities": {
+    "search": true
+  },
+  "defaults": {
+    "rateLimit": 800
+  },
+  "stages": {
+    "search": {
+      "request": {
+        "url": "{{source.baseUrl}}/search",
+        "params": {
+          "q": "{{input.keyword}}",
+          "page": "{{input.page}}"
+        }
+      },
+      "response": {
+        "type": "html"
+      },
+      "paging": {
+        "mode": "urlTemplate",
+        "maxPages": 3
+      },
+      "limits": {
+        "maxRequests": 6,
+        "maxOutputItems": 60
+      },
+      "extract": {
+        "list": ".result-list li",
+        "fields": {
+          "title": "h3 a | text | trim",
+          "itemUrl": "h3 a | attr(href) | absUrl",
+          "author": ".author | text | trim",
+          "coverUrl": "img | attr(src) | absUrl"
+        }
+      }
+    },
+    "detail": {
+      "request": {
+        "url": "{{input.itemUrl}}"
+      },
+      "response": {
+        "type": "html"
+      },
+      "extract": {
+        "fields": {
+          "title": "h1.item-title | text | trim",
+          "author": ".item-author | text | trim | replace('^By[:\uff1a]\\s*', '')",
+          "coverUrl": ".item-cover img | attr(src) | absUrl",
+          "intro": ".item-summary | text | trim",
+          "tocUrl": ".contents-link a | attr(href) | absUrl"
+        }
+      }
+    },
+    "toc": {
+      "request": {
+        "url": "{{input.tocUrl}}"
+      },
+      "response": {
+        "type": "html"
+      },
+      "paging": {
+        "mode": "nextSelector",
+        "nextSelector": ".pager a.next | attr(href) | absUrl",
+        "maxPages": 20
+      },
+      "limits": {
+        "maxRequests": 25,
+        "maxOutputItems": 400
+      },
+      "extract": {
+        "list": ".all-entries li a",
+        "fields": {
+          "title": "text | trim",
+          "chapterUrl": "attr(href) | absUrl"
+        }
+      }
+    },
+    "content": {
+      "request": {
+        "url": "{{input.chapterUrl}}"
+      },
+      "response": {
+        "type": "html"
+      },
+      "extract": {
+        "fields": {
+          "title": ".entry-title | text | trim",
+          "text": ".entry-body | html | removeNodes('script, .entry-tools') | htmlToText | formatContent"
+        }
+      }
+    }
+  },
+  "verify": {
+    "search": {
+      "input": {
+        "keyword": "Example Title"
+      },
+      "expectItems": [
+        5,
+        60
+      ],
+      "expectFields": [
+        "title",
+        "itemUrl",
+        "author"
+      ]
+    },
+    "detail": {
+      "expectFields": [
+        "title",
+        "author",
+        "tocUrl"
+      ]
+    },
+    "toc": {
+      "expectItems": [
+        10,
+        null
+      ],
+      "expectFields": [
+        "title",
+        "chapterUrl"
+      ]
+    },
+    "content": {
+      "expectFields": [
+        "text"
+      ],
+      "expectMinChars": 800
+    }
+  }
+}
