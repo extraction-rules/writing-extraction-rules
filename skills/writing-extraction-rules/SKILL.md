@@ -225,9 +225,11 @@ In your reply, give:
 If a page fails with 429, 5xx or a network error, the rule may still be correct.
 Report it and leave the selectors alone. Try again a few minutes later, once or twice
 at most. A failure that comes and goes is the site being unreliable. A connection that
-is dropped every time, while the site's other pages load or the user can open the page
-in their own browser, means the site refuses this client: step 1 applies. Save rules and captured pages outside any
-repository.
+is dropped, or gets no answer at all, every time, while the site's other pages load or
+the user can open the page in their own browser, means the site refuses this client:
+step 1 applies.
+
+Save rules and captured pages outside any repository.
 
 ## References
 
