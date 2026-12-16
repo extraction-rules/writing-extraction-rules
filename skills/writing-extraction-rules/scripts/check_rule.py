@@ -69,7 +69,6 @@ KEYS = {
     "step": "id type from request response extract saveAs list fields",
 }
 DEFAULT_MAX_REQUESTS = 5
-DEFAULT_MAX_ITEMS = 20_000
 CEILINGS = {"maxRequests": 64, "maxResponseBytes": 8 * 1024 * 1024, "timeoutMs": 60_000}
 MAX_PAGES_CEILING = 50
 
@@ -413,8 +412,8 @@ def check_verify(report: Report, rule: dict) -> None:
                 report.error(where, f"expectItems [{low}, {high}] is an empty range")
             stage = stages.get(name) or {}
             limits = stage.get("limits") or {}
-            cap = limits.get("maxOutputItems", DEFAULT_MAX_ITEMS)
-            if stage.get("paging") and low is not None and low > cap:
+            cap = limits.get("maxOutputItems")
+            if stage.get("paging") and cap is not None and low is not None and low > cap:
                 report.error(where, f"at least {low} items can never be met: the stage keeps {cap} (limits.maxOutputItems)")
 
 

@@ -126,9 +126,10 @@ the rule is never searched. Without `toc` or `content` it cannot be read.
 }
 ```
 
-`params` and `body` are encoded with `requestEncoding`. A value placed in `url` is not:
-letters other than English ones go out as UTF-8, and `#`, `?`, `&` or `/` change the
-address.
+`params` and `body` are encoded with `requestEncoding`. In `url`, `{{input.keyword}}` is
+encoded as UTF-8 whatever `requestEncoding` says, as a site's own script does when it builds
+an address. Other values in `url` are placed as they are: letters other than English ones go
+out as UTF-8, and `#`, `?`, `&` or `/` change the address.
 
 `"fetcher": "webView"` loads the page in the device's browser, for pages whose content
 exists only after their scripts run. One page loads at a time and each can take many
@@ -176,7 +177,11 @@ next entry, and following them joins several entries into one text.
 token means the last page was reached.
 
 **Merging.** List pages are joined in order. On `content` only `text` or `images` is joined,
-with nothing added between pages. Other fields keep the value from page one.
+and other fields keep the value from page one. When a page's `text` ends a sentence (`。`,
+`！`, `？`, `…`, `.`, `!`, `?`, or a closing quote or bracket), the next page starts a new
+paragraph, unless it begins with closing punctuation. An image at the end of one page or
+the start of the next also starts a new paragraph. Otherwise the two pages are joined with
+nothing between them.
 
 **Stopping.** Each of these ends paging and returns what was read:
 
@@ -483,16 +488,17 @@ on a stage other than `content`, without `imageUrl`, or together with `images`.
 | Key | Default | Maximum |
 |---|---|---|
 | `maxRequests` | 5, or `paging.maxPages` when that is higher | 64 |
-| `maxOutputItems` | 20000 | None |
+| `maxOutputItems` | None: the list is not cut | None |
 | `maxResponseBytes` | 2 MiB for each response | 8 MiB |
 | `timeoutMs` | `defaults.timeout` | 60000, and at least 1000 |
 
-`maxOutputItems` applies only to stages with `paging`, and for `explore` to each page. The
-list is cut there without an error. The number of pages is `paging.maxPages`; `maxPages` is
-not a key of `limits`.
+`maxOutputItems` applies only to stages with `paging`, and for `explore` to each page. When
+it is set, the list is cut there without an error. The number of pages is
+`paging.maxPages`; `maxPages` is not a key of `limits`.
 
 Other limits: `paging.maxPages` is at most 50, and `defaults.rateLimit` at most 30000. One
-stage can run for 120 seconds and read 8 times `maxResponseBytes` in total. A `list` selector
+stage can read 8 times `maxResponseBytes` in total. A stage still running after 120 seconds,
+counting the waits that `rateLimit` adds, fails, and the pages it read are lost. A `list` selector
 that matches more than 20000 elements is an error, and so are more than 1000 images in one
 entry.
 

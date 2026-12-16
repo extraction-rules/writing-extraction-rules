@@ -83,7 +83,7 @@ while. That affects every rule for the host, and it clears by itself.
 | The text is far too long, or holds several entries | `paging` followed a link to the next entry | Write `nextSelector` for the next page only |
 | The text reads well but the layout is odd | No text was extracted, and the engine fell back to guessing the main block | Fix the selector. The fallback covers only `content` in a document |
 | A full title finds nothing, part of it works | The site redirects a single match | See `patterns.md`, "Search redirects to the item" |
-| A non-English keyword finds nothing | The keyword is in `url`, or was sent in the wrong encoding | Move it to `params` or `body`, and set `requestEncoding` |
+| A non-English keyword finds nothing | It was sent in the wrong encoding. In `url` it is always UTF-8 | Move it to `params` or `body`, and set `requestEncoding` |
 | Every field of a JSON endpoint is empty | The endpoint returned an error inside a 200 response | Read its message field |
 | It works on a computer and not on a phone | The site sends phones a different page | See `patterns.md`, "Desktop and mobile pages" |
 | Rows are missing from a list | Rows without a required field are dropped | Look at the HTML of a missing row |

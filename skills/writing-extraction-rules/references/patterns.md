@@ -54,8 +54,9 @@ supply it.
 }
 ```
 
-`encoding` decodes responses and `requestEncoding` encodes what you send. Only values in
-`params` and `body` are encoded. `examples/legacy-encoding/` is a complete rule.
+`encoding` decodes responses and `requestEncoding` encodes values in `params` and `body`.
+A keyword written into `url` always goes out as UTF-8, so a form that expects the page's
+encoding needs `params` or `body`. `examples/legacy-encoding/` is a complete rule.
 
 ## A JSON endpoint
 

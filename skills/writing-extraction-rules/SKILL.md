@@ -24,7 +24,8 @@ Do this before you look at any markup.
 
 1. Fetch `/robots.txt`. In the `User-agent: *` group, note every `Disallow` that
    covers an address the rule would request: search, item pages, contents, body
-   pages and data endpoints.
+   pages and data endpoints. A missing `robots.txt`, or an ordinary page served in
+   its place, prohibits nothing.
 2. If the home page links to terms of use, read what they say about automated
    access.
 3. Fetch one page of each kind the rule needs, and note the status codes. Do not
@@ -129,6 +130,8 @@ A field is either a pipeline string or `{select, input, output}`.
 
 - The string form keeps every match. If the selector can match twice, use the
   object form: `output` defaults to `takeFirst`. The others are `all` and `join(,)`.
+  Use `join(,)` when one value is spread over several elements, such as tags that
+  are each a link.
 - `select` may be an array. Its order is the priority.
 - Leave out `select` when the list item is itself the element you want.
 
@@ -150,31 +153,38 @@ In each of these the rule runs, reports success and returns the wrong data.
 
 1. **Only the first page is read.** Without `paging` there is one page, and
    `paging.maxPages` defaults to 1.
-2. **Several entries are merged into one.** On `content`, always write
+2. **A long list stops partway.** A stage reads at most 50 pages, and fails after
+   120 seconds, counting the waits that `rateLimit` adds. Divide the count the site
+   states by the entries on one page. If that is over 50 pages, look for an address that
+   lists more on each page: the desktop contents, a full contents page, or a
+   page-size parameter. If there is none, say in your reply how many entries the
+   rule reaches.
+3. **Several entries are merged into one.** On `content`, always write
    `nextSelector` yourself. Left out, the engine follows `a[rel=next]` or a link named
    "Next", and on many sites that is the next entry. Test your selector on the last
    page of the **first** entry: it must match nothing there, even though that page
    links to the second entry. The final entry proves nothing, as nothing follows it.
-3. **The order is reversed.** Compare the first and last entries with the site. If
+4. **The order is reversed.** Compare the first and last entries with the site. If
    the newest comes first, set `extract.reverse` to `true`.
-4. **The list is the "latest" block.** Contents pages often show recent entries
+5. **The list is the "latest" block.** Contents pages often show recent entries
    above the full list. Compare your count with the number the site states.
-5. **The cover belongs to another item.** "Related" blocks reuse the same classes.
+6. **The cover belongs to another item.** "Related" blocks reuse the same classes.
    Count the matches on the page and scope the selector to the main block.
-6. **An exact title finds nothing.** Some sites redirect a single match straight to
+7. **An exact title finds nothing.** Some sites redirect a single match straight to
    the item page. See `references/patterns.md`, "Search redirects to the item".
-7. **The page differs on a phone.** Rules often run on one. Fetch each page again
+8. **The page differs on a phone.** Rules often run on one. Fetch each page again
    with a mobile `User-Agent` and compare. See `references/patterns.md`, "Desktop and
    mobile pages".
-8. **`updateTime` is never shown.** It must be a timestamp in seconds or
+9. **`updateTime` is never shown.** It must be a timestamp in seconds or
    milliseconds, or `2026-01-31` with an optional time. "3 hours ago" and
    `2026/01/31` are dropped; change slashes with `replace('/', '-')`. `wordCount` is
    shown as written, so keep its unit (`"12k words"`), and `kind` is split at commas
    and spaces.
-9. **A keyword with accents, non-Latin letters or a symbol such as `#` or `&` finds
-   nothing.** Put it in `params` or `body`, where it is encoded with
-   `requestEncoding`. Inside `url` it is not encoded: letters go out as UTF-8
-   whatever the site expects, and a symbol changes the address.
+10. **A notice is kept as the text.** When an entry has no text yet and its page
+    says so ("being updated", "coming soon"), remove the notice with `removeNodes`
+    or `replace` so that `text` comes out empty. An empty `text` is an error, and the
+    entry is fetched again next time. A notice that was extracted is kept as the
+    entry.
 
 Keep author names, copyright lines and licence notices that are part of the body.
 Remove only navigation and layout, such as "continued on the next page".
@@ -187,8 +197,10 @@ Remove only navigation and layout, such as "continued on the next page".
    python3 scripts/check_rule.py path/to/rule.json
    ```
 
-2. Apply each selector to the pages you saved, and read the values. An author field
-   that holds "Category: Essays" passes every automatic check.
+2. Apply each selector to the pages you saved, and read the values. Take them the
+   way the engine does: the object form keeps only the first match unless `output`
+   says otherwise. An author field that holds "Category: Essays" passes every
+   automatic check.
 3. Search for a full title, for part of one, and for something that does not exist.
 4. Follow the stages in order, each with the real output of the one before: a search
    result's `itemUrl`, its `tocUrl`, then the first and last `chapterUrl`.
