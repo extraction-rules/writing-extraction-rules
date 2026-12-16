@@ -59,7 +59,7 @@ Save one page of each kind and search it for text you can see in a browser.
 | The text is inside a `<script>` as JSON (`__NEXT_DATA__`, `__NUXT__`, `__INITIAL_STATE__`) | Parse that JSON. See `references/patterns.md`, "Data inside a script tag" |
 | Not in the HTML, and the page requests JSON after loading | Use that endpoint with `response.type: "json"`, if step 1 allows its address |
 | Base64 that decodes to readable HTML or JSON | Use `response.preprocess`. See `references/patterns.md`, "The whole page is encoded" |
-| The text appears only after scripts run, and there is no endpoint | Set `"transport": {"fetcher": "webView"}` on that stage only. It is slow |
+| The text appears only after scripts run, and there is no endpoint | Set `"transport": {"fetcher": "webView"}` on that stage only. It is slow, and it is for pages that load and then fill in their text, not for a page that step 1 found refused |
 | Requests need a signature computed in the client, or the payload is encrypted | Cannot be done. Tell the user |
 | Content needs an account | Cannot be done. There is no login support |
 
@@ -223,7 +223,10 @@ In your reply, give:
   engine.
 
 If a page fails with 429, 5xx or a network error, the rule may still be correct.
-Report it and leave the selectors alone. Save rules and captured pages outside any
+Report it and leave the selectors alone. Try again a few minutes later, once or twice
+at most. A failure that comes and goes is the site being unreliable. A connection that
+is dropped every time, while the site's other pages load or the user can open the page
+in their own browser, means the site refuses this client: step 1 applies. Save rules and captured pages outside any
 repository.
 
 ## References
