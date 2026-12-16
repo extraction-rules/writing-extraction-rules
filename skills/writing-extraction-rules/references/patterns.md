@@ -69,8 +69,7 @@ supply it.
     "chapterUrl": "$.id | replace('^(\\d+)$', 'https://example.com/entry/$1')"
   }
 },
-"paging": { "mode": "urlTemplate", "maxPages": 20 },
-"limits": { "maxOutputItems": 2000 }
+"paging": { "mode": "urlTemplate", "maxPages": 20 }
 ```
 
 - `replace` turns a numeric id into a full address. `absUrl` cannot, because a number

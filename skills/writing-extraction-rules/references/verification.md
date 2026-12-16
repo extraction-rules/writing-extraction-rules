@@ -77,7 +77,6 @@ while. That affects every rule for the host, and it clears by itself.
 | The author field holds "Category: Essays" | The selector matched the first of several similar lines | Filter with `hasText(Author:)` before `text` |
 | The cover is another item's | A "related" block uses the same class | Scope the selector to the main block |
 | 5 entries where the site states 43 | The selector matched a "latest" block | Find the container of the full list |
-| Exactly 100 entries | Older engines cut a paged list there by default | Set `limits.maxOutputItems` |
 | Entries run newest to oldest | The site lists them that way | `extract.reverse: true` |
 | A link such as `javascript:void(0)` among the entries | `list` also matches a button | Narrow it, for example to `a[href^='/entry/']` |
 | The text is short | The entry has more pages | Add `paging`, then compare the length |
@@ -98,7 +97,7 @@ Debug output gives `pagesFetched` and `stoppedBecause`. The full list of reasons
 | `stoppedBecause` | When it is a mistake |
 |---|---|
 | `nextLinkNotFound` | More pages exist. Write or correct `nextSelector` |
-| `pageExtractFailed` | It happened on page two. Often `nextSelector` gave an element instead of an address |
+| `pageExtractFailed` | On page two, read that page: its layout may differ. On a later page, usually the end of the list |
 | `pageRepeated` | More pages exist. `{{input.page}}` is not where the site reads the page number |
 | `requestBudgetExhausted` | More pages exist. Raise `limits.maxRequests` |
 | `maxPagesReached` | The site has more pages, or `content` ran on into other entries |

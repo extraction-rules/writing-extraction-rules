@@ -1,7 +1,9 @@
 # Rule format
 
 The complete format. Where another file disagrees with this one, this one is right.
-Keys that are not described here are not part of the format, so do not write them.
+Keys that are not described here are not part of the format, so do not write them. The
+engine ignores them without an error, except inside `verify` and `imageResolve`, where
+they are compile errors. `scripts/check_rule.py` names each one.
 
 | § | Contents |
 |---|---|
@@ -84,7 +86,8 @@ times out, and shortens the wait again when it recovers.
 
 The same applies to `explore`. `auth` is a label that says the site needs an account. The
 engine has no login. A fixed token that the user already holds can go in
-`defaults.headers`.
+`defaults.headers`. A rule that holds one belongs to that user alone: do not publish it,
+share it or commit it to a repository.
 
 A stage that is absent is a statement that the rule does not do that. Without `search`
 the rule is never searched. Without `toc` or `content` it cannot be read.
@@ -123,7 +126,9 @@ the rule is never searched. Without `toc` or `content` it cannot be read.
 }
 ```
 
-`params` and `body` are encoded with `requestEncoding`. A value placed in `url` is not.
+`params` and `body` are encoded with `requestEncoding`. A value placed in `url` is not:
+letters other than English ones go out as UTF-8, and `#`, `?`, `&` or `/` change the
+address.
 
 `"fetcher": "webView"` loads the page in the device's browser, for pages whose content
 exists only after their scripts run. One page loads at a time and each can take many
@@ -136,7 +141,6 @@ or, without a `list`, an element with content for each required field (`title` i
 the page is taken as it is after a few seconds without any change, so an empty search takes
 longer than one with results. There is no waiting when the expression does not start with a
 selector, when `response.type` is `json`, when `response.preprocess` is set, or for POST.
-Older engines take the page as soon as it has loaded.
 
 ### §3.1 Paging
 
@@ -148,21 +152,21 @@ one page, and `paging` on it is a compile error.
 | `urlTemplate` | `{{input.page}}` in the request goes up by one |
 | `nextSelector` | The address found on the current page is requested with GET, without `params` or `body` |
 | `cursor` | `cursorPath` (required) extracts a token. It becomes `{{input.cursor}}` and the whole request is sent again |
-| `ajaxClick` | Reserved. The HTTP fetcher reports an error |
 
 `maxPages` is the number of pages to read, not the number of the last one. The default
 is 1.
 
-**`nextSelector`** is a pipeline that must produce an address:
-`.pager a.next | attr(href) | absUrl`. Without `attr(href)` it yields an element, the next
-request fails, and the stage returns page one with `pageExtractFailed`.
+**`nextSelector`** is a pipeline that produces the next address:
+`.pager a.next | attr(href) | absUrl`. When it ends at an element instead, the engine uses
+that element's link.
+A link that is not `http` or `https`, such as `javascript:;`, means there is no next page.
 
 When `nextSelector` is absent the engine tries these in order:
 
 1. `a[rel=next]`
 2. a link containing `下一页`, `下页` or `下一頁`
-3. a link containing `Next` or `next`. On `content`, newer engines accept only "Next" and
-   "Next page"
+3. a link containing `Next` or `next`. On `content`, only a link whose whole text is "Next"
+   or "Next page"
 4. a link containing `下一章`, except on `content`
 
 On `content`, write `nextSelector` yourself. `rel="next"` and "Next" often point to the
@@ -184,10 +188,12 @@ with nothing added between pages. Other fields keep the value from page one.
 | `nextLinkNotFound` | The page had no next address |
 | `nextLinkLoopedBack` | The next address had already been read |
 | `requestBudgetExhausted` | `limits.maxRequests` left no room for another page |
-| `pageExtractFailed` | A page after the first could not be fetched or extracted |
+| `pageExtractFailed` | A page after the first could not be extracted or, on `search`, could not be fetched |
 | `pageRepeated` | The page had the same items as the page before it or the first page. It is dropped |
 
-An error on the first page is an error for the whole stage.
+An error on the first page is an error for the whole stage. So is a later page of `toc` or
+`content` that could not be fetched: a network error, a timeout, a browser check, or status
+429, 502, 503 or 504.
 
 **`explore` is different.** It reads one page each time the user scrolls to the end. With
 `{{input.page}}` in the request it needs no `paging`. `maxPages` does not apply to it, and
@@ -376,12 +382,12 @@ A program can use `title` with `author` to recognise the same item on another si
 
 #### §7.2.1 Value shapes
 
-A value in another shape is ignored without an error.
+An `updateTime` in another shape is ignored without an error.
 
 | Field | Shape |
 |---|---|
 | `kind` | Short words separated by commas or spaces, such as `Essays,Travel` |
-| `wordCount` | Text with its unit, such as `12k words` |
+| `wordCount` | Shown as written, so include the unit, such as `12k words` |
 | `updateTime` | A timestamp in seconds or milliseconds, or `2026-01-31` with an optional `16:36:54`. Change slashes with `replace('/', '-')`. "3 hours ago" cannot be used |
 
 ### §7.3 `toc`
@@ -477,7 +483,7 @@ on a stage other than `content`, without `imageUrl`, or together with `images`.
 | Key | Default | Maximum |
 |---|---|---|
 | `maxRequests` | 5, or `paging.maxPages` when that is higher | 64 |
-| `maxOutputItems` | 20000. Older engines use 100 | None |
+| `maxOutputItems` | 20000 | None |
 | `maxResponseBytes` | 2 MiB for each response | 8 MiB |
 | `timeoutMs` | `defaults.timeout` | 60000, and at least 1000 |
 

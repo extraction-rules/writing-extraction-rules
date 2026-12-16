@@ -55,7 +55,6 @@
         "nextSelector": ".pager a | hasText(下一页) | attr(href) | absUrl",
         "maxPages": 50
       },
-      "limits": { "maxOutputItems": 5000 },
       "extract": {
         "list": "ol.entries li a",
         "fields": {

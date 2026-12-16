@@ -31,7 +31,7 @@ NEED_ARGUMENTS = {
     "match", "split", "join", "default", "literal", "css", "jsonPath",
 }
 NAMESPACES = {"source", "input", "vars", "filter"}
-PAGING_MODES = {"urlTemplate", "nextSelector", "cursor", "ajaxClick"}
+PAGING_MODES = {"urlTemplate", "nextSelector", "cursor"}
 FILTER_TYPES = {"text", "switch", "dropdown", "checkbox"}
 LIST_STAGES = {"search", "explore", "toc"}
 STAGES = ("search", "explore", "detail", "toc", "content")
@@ -70,7 +70,6 @@ KEYS = {
 }
 DEFAULT_MAX_REQUESTS = 5
 DEFAULT_MAX_ITEMS = 20_000
-OLD_DEFAULT_MAX_ITEMS = 100
 CEILINGS = {"maxRequests": 64, "maxResponseBytes": 8 * 1024 * 1024, "timeoutMs": 60_000}
 MAX_PAGES_CEILING = 50
 
@@ -200,7 +199,9 @@ def check_keys(report: Report, where: str, kind: str, value: object) -> None:
         here = f"{where}.{key}" if where else key
         if key not in known:
             if kind == "limits" and key == "maxPages":
-                report.warn(where, "maxPages belongs in `paging`; older engines read it here as an item limit")
+                report.warn(where, "maxPages belongs in `paging`; the engine ignores it here")
+            elif kind == "imageResolve":
+                report.error(here, f"unknown key `{key}`: imageResolve has only request, transport, response and extract")
             elif item is not None:
                 report.warn(where or "rule", f"unknown key `{key}`: the engine ignores it")
         elif key == "stages" and isinstance(item, dict):
@@ -267,8 +268,6 @@ def check_paging(report: Report, name: str, stage: dict, limits: dict) -> None:
         report.warn(where, f"maxPages is capped at {MAX_PAGES_CEILING}")
     if limits.get("maxRequests") is not None and limits["maxRequests"] < pages:
         report.warn(f"stages.{name}.limits", f"maxRequests {limits['maxRequests']} stops paging before maxPages {pages}")
-    if name == "toc" and "maxOutputItems" not in limits:
-        report.warn(f"stages.{name}.limits", f"older engines keep {OLD_DEFAULT_MAX_ITEMS} items of a paged list unless limits.maxOutputItems is set; longer lists are cut without an error")
 
 
 def check_steps(report: Report, where: str, steps: list) -> dict:

@@ -20,9 +20,6 @@
         "nextSelector": ".pagination a[rel=next] | attr(href) | absUrl",
         "maxPages": 20
       },
-      "limits": {
-        "maxOutputItems": 1000
-      },
       "extract": {
         "list": ".post-list article.post-entry",
         "fields": {
