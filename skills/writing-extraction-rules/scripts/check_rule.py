@@ -337,6 +337,16 @@ def check_stage(report: Report, name: str, stage: dict, content_type: str) -> No
             report.warn(f"{where}.limits", f"{key} is capped at {ceiling}")
     check_paging(report, name, stage, limits)
     check_image_resolve(report, name, stage, content_type, fields)
+    if name == "explore":
+        check_categories(report, f"{where}.categories", stage.get("categories"))
+
+
+def check_categories(report: Report, where: str, categories: object) -> None:
+    for index, category in enumerate(categories if isinstance(categories, list) else []):
+        url = category.get("url") if isinstance(category, dict) else None
+        for expression in templates(url):
+            if expression != "source.baseUrl":
+                report.warn(f"{where}[{index}].url", f"{{{{{expression}}}}} is sent as written: a category address takes only {{{{source.baseUrl}}}}")
 
 
 def check_image_resolve(report: Report, name: str, stage: dict, content_type: str, fields: dict) -> None:

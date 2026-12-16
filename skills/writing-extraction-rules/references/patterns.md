@@ -187,8 +187,11 @@ combination as a category.
 - The first option is the default, so put "Any" first.
 - With `{{input.page}}` in the request, scrolling down loads the next page until one
   comes back empty or repeated. `paging.maxPages` does not limit this stage.
+- A category address takes only `{{source.baseUrl}}`. When the page number sits inside
+  it, as in `/sort/3_{{input.page}}.html`, make the category a filter.
 - `verify` has no slot for `explore`. Run it and read the values, including page two and
-  a second filter value.
+  a second filter value. Items that page two repeats from page one mean the page number
+  is in the wrong place, or the site repeats them itself; an item is shown only once.
 
 ## Desktop and mobile pages
 

@@ -215,8 +215,9 @@ it reverses the values of one field.
 
 Both name an extracted field. `sortBy` sorts numbers inside the text by value, so
 "Part 2" comes before "Part 10", and rows without the field go last. `uniqueBy` keeps the
-first row for each value. The order is: remove duplicates, sort, cut to `maxOutputItems`,
-reverse.
+first row for each value: across all pages of a stage with `paging`, and within each page
+on `explore`, which reads one page at a time. The order is: remove duplicates, sort, cut to
+`maxOutputItems`, reverse.
 
 ### §3.4 `response.preprocess`
 
@@ -269,7 +270,8 @@ Everything else is the same for both.
 
 ## §5 Expressions
 
-**Templates** are used in addresses, params, bodies, headers and `categories`.
+**Templates** are used in addresses, params, bodies and headers. A `categories` address
+takes only `{{source.baseUrl}}` (§7.8).
 
 | Variable | Value |
 |---|---|
@@ -319,9 +321,15 @@ A field takes one of two forms.
 }
 ```
 
-The string form returns a list when the selector matches more than once. The object form
-applies `output` to the matches after dropping empty ones. Leave out `select` to start from
-the list item itself.
+The string form returns a list when the selector matches more than once. In the object
+form, each selector in `select` runs through the whole `input`, empty results are dropped,
+and `output` reduces what is left in order. So with `takeFirst` a selector that matches but
+comes out empty gives way to the next one, and with `all` or `join` the values of every
+selector are combined. Leave out `select` to start from the list item itself.
+
+Selectors are CSS, including `:has()`, `:is()`, `:where()`, `:not()`, `:nth-child()` and
+`:nth-of-type()`. There are no pseudo-elements and no `:contains()`; use `hasText(…)`. A
+selector the engine cannot read matches nothing, without an error.
 
 A single word is read as an operator or as an HTML tag name. Any other single word is an
 error, so select a tag the engine does not know with `css(card)`.
@@ -349,11 +357,14 @@ These are all of them.
 | `default(v)` | `v` when the value is empty |
 | `literal('x')` | The text `x` |
 | `removeNodes('css')` | The HTML without those elements |
-| `htmlToText` | Plain text with paragraph breaks. Drops images |
-| `formatContent` | Clean paragraphs. Keeps images and makes their addresses absolute |
+| `htmlToText` | Plain text with a line break at each block. Drops images, `<script>` and `<style>`, and keeps the text of links |
+| `formatContent` | Paragraphs, with images kept and their addresses made absolute. Drops `<script>`, `<style>`, `<iframe>`, `<ins>`, and links together with their text |
 | `absUrl` | An absolute address, resolved against the page that was fetched |
 | `base64Decode` | Decoded text. An error when the value is not base64 |
 | `urlDecode` | Percent-decoded text. Invalid sequences are left alone |
+
+To keep the text of links with `formatContent`, remove the link tags first:
+`"input": ["html", "replace('</?a\\b[^>]*>', '')", "formatContent"]`.
 
 Regular expressions have no look-ahead, look-behind or back-references. In JSON, a
 backslash is written twice: `'\\d+'`.
@@ -446,6 +457,13 @@ compiler check that the stage declares those fields.
 
 `stages.explore.categories` is a list of `{ "title": "…", "url": "…" }`. The chosen `url`
 becomes `{{input.categoryUrl}}`. It can be combined with `filters`.
+
+A category address takes only `{{source.baseUrl}}`; any other template in it is sent as
+written. Put the page number in the request instead, after `{{input.categoryUrl}}` or in
+`params`. When the page number sits inside the category's address, make the category a
+filter: its values go into `{{filter.<id>}}`, which can stand anywhere in the address.
+A category is an address, so lists that a page switches between without changing the
+address cannot be categories.
 
 ## §8 Refused requests
 

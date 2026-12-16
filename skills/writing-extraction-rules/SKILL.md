@@ -132,7 +132,12 @@ A field is either a pipeline string or `{select, input, output}`.
   object form: `output` defaults to `takeFirst`. The others are `all` and `join(,)`.
   Use `join(,)` when one value is spread over several elements, such as tags that
   are each a link.
-- `select` may be an array. Its order is the priority.
+- `select` may be an array. Each selector runs through the whole `input`, empty
+  results are dropped, and `output` takes from the rest in order: `takeFirst` the
+  first, `all` and `join(,)` every one.
+- Selectors are CSS, including `:has()`, `:is()`, `:not()` and `:nth-of-type()`.
+  There are no pseudo-elements and no `:contains()`; use `hasText(…)`. A selector the
+  engine cannot read matches nothing, without an error.
 - Leave out `select` when the list item is itself the element you want.
 
 Operators:
@@ -141,7 +146,7 @@ Operators:
 - **Read:** `text`, `ownText`, `html`, `attr(a,b)` (the first attribute that has a value)
 - **Filter:** `hasText(…)`, `matchesText('regex')`, `first`, `nth(-1)`, `unique`, `reverse`
 - **Edit:** `trim`, `replace('regex', 'with $1')`, `regex('(group)', 1)`, `split(…)`, `join(…)`, `default(…)`, `literal('…')`
-- **Body text:** `removeNodes('css')`, `htmlToText` (drops images), `formatContent` (keeps them)
+- **Body text:** `removeNodes('css')`, `htmlToText` (drops images), `formatContent` (keeps them, and drops links with their text)
 - **Addresses and encodings:** `absUrl`, `base64Decode`, `urlDecode`
 
 Template variables start with `source.`, `input.`, `vars.` or `filter.`. There is no
@@ -204,6 +209,9 @@ Remove only navigation and layout, such as "continued on the next page".
 3. Search for a full title, for part of one, and for something that does not exist.
 4. Follow the stages in order, each with the real output of the one before: a search
    result's `itemUrl`, its `tocUrl`, then the first and last `chapterUrl`.
+5. If the site adds entries over time, open the newest entry of an item it updated
+   recently. An entry that is not filled in yet shows what its notice looks like
+   (trap 10).
 
 In your reply, give:
 
