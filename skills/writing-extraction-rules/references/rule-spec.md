@@ -201,8 +201,9 @@ An error on the first page is an error for the whole stage. So is a later page o
 429, 502, 503 or 504.
 
 **`explore` is different.** It reads one page each time the user scrolls to the end. With
-`{{input.page}}` in the request it needs no `paging`. `maxPages` does not apply to it, and
-it ends when a page is empty, repeated, unreadable or has no next address.
+`{{input.page}}` in the request it needs no `paging`; `nextSelector` and `cursor` work on it
+too. `maxPages` does not apply to it, and it ends when a page is empty, repeated, unreadable
+or has no next address.
 
 ### §3.2 `extract.reverse`
 
@@ -376,6 +377,11 @@ warning. Rows of a list without a value for a required field are dropped, and th
 fails only when every row is.
 
 Required fields hold one value, except `images` and `pageList`.
+
+`detail` and `content` produce one record. A `list` on them makes each match a part of
+that record: on `content`, `images` and `pageList` are joined in order and `text` is joined
+with each match as its own paragraph. Any other field takes the first match that has a
+value.
 
 ### §7.1 `search` and `explore`
 
