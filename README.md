@@ -4,6 +4,26 @@ An agent skill for writing JSON rules that extract articles, documentation and i
 galleries from web pages. It follows the [Agent Skills](https://agentskills.io) format, so
 it works with any agent that can load a skill.
 
+## Where you may use it
+
+> [!IMPORTANT]
+> Use it only on:
+>
+> 1. sites you own or operate, or
+> 2. sites whose terms of service and `robots.txt` both leave automated access unprohibited.
+>
+> Do not use a rule to infringe copyright or anyone else's rights. You are responsible for
+> the rules you write and for what you do with what they extract.
+
+Follow the law that applies to you, and keep the request rate low. The agent stops when a
+site prohibits access or refuses a request.
+
+This repository contains no rules for real sites and does not accept them. It is not
+connected to any website. A rule runs on your own device and sends its requests straight to
+the site.
+
+## What a rule looks like
+
 A rule says where the title, the list, the text and the next-page link are on a page, using
 CSS selectors or JSONPath. It contains no code, and a program that implements the format
 runs it.
@@ -26,6 +46,9 @@ runs it.
   }
 }
 ```
+
+The format cannot express sites that need an account, a request signature computed in the
+client, or decryption.
 
 ## Install
 
@@ -118,23 +141,6 @@ Codex, for example, start it with `codex -c sandbox_workspace_write.network_acce
 | `references/verification.md` | Checking a rule, and what the errors mean |
 | `scripts/check_rule.py` | Checks a rule without sending a request. Python 3.9+, no packages |
 | `examples/` | Complete rules with the pages they were written for |
-
-## Where you may use it
-
-Use it only on:
-
-1. sites you own or operate;
-2. sites whose terms of service and `robots.txt` both leave automated access unprohibited.
-
-The agent stops when a site prohibits access or refuses a request. Follow the law that
-applies to you, and keep the request rate low.
-
-The format cannot express sites that need an account, a request signature computed in the
-client, or decryption.
-
-This repository contains no rules for real sites and does not accept them. It is not
-connected to any website. A rule runs on your own device and sends its requests straight to
-the site.
 
 ## Contributing
 
