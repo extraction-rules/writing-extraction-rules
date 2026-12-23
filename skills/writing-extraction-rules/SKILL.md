@@ -185,11 +185,6 @@ In each of these the rule runs, reports success and returns the wrong data.
    `2026/01/31` are dropped; change slashes with `replace('/', '-')`. `wordCount` is
    shown as written, so keep its unit (`"12k words"`), and `kind` is split at commas
    and spaces.
-10. **A notice is kept as the text.** When an entry has no text yet and its page
-    says so ("being updated", "coming soon"), remove the notice with `removeNodes`
-    or `replace` so that `text` comes out empty. An empty `text` is an error, and the
-    entry is fetched again next time. A notice that was extracted is kept as the
-    entry.
 
 Keep author names, copyright lines and licence notices that are part of the body.
 Remove only navigation and layout, such as "continued on the next page".
@@ -209,9 +204,6 @@ Remove only navigation and layout, such as "continued on the next page".
 3. Search for a full title, for part of one, and for something that does not exist.
 4. Follow the stages in order, each with the real output of the one before: a search
    result's `itemUrl`, its `tocUrl`, then the first and last `chapterUrl`.
-5. If the site adds entries over time, open the newest entry of an item it updated
-   recently. An entry that is not filled in yet shows what its notice looks like
-   (trap 10).
 
 In your reply, give:
 
